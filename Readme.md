@@ -1,26 +1,18 @@
-# Emotion-Preserving Real-Time Speech Translation
 
-## System Architecture Diagram
-![System Architecture](dfdSpeech.png)
-
-## Emotion-Influenced Prosody Control Pipeline
-![Emotion Influence Flow](EmotionInfluencedProsodyControlPipeline.png)
-
-## Emotion Preservation: Before vs After Comparison
-![Before vs After](EmotionPreservationBeforevsAfterComparison.png)
 
 # Emotion-Preserving Real-Time Speech Translation
 
-## System Architecture Diagram
+## 1. DFD Diagram
 ![System Architecture](dfdSpeech.png)
 
-## Emotion-Influenced Prosody Control Pipeline
+## 2. Emotion-Influenced Prosody Control Pipeline
 ![Emotion Influence Flow](EmotionInfluencedProsodyControlPipeline.png)
 
-## Emotion Preservation: Before vs After Comparison
+##3. Emotion Preservation: Before vs After Comparison
 ![Before vs After](EmotionPreservationBeforevsAfterComparison.png)
 
 ---
+## Emotion-Preserving Real-Time Speech Translation
 
 ## Overview
 
