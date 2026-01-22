@@ -8,11 +8,11 @@
 ## 2. Emotion-Influenced Prosody Control Pipeline
 ![Emotion Influence Flow](EmotionInfluencedProsodyControlPipeline.png)
 
-##3. Emotion Preservation: Before vs After Comparison
+## 3. Emotion Preservation: Before vs After Comparison
 ![Before vs After](EmotionPreservationBeforevsAfterComparison.png)
 
 ---
-## Emotion-Preserving Real-Time Speech Translation
+# Emotion-Preserving Real-Time Speech Translation
 
 ## Overview
 
