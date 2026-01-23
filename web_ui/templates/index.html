@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Emotion-Aware Speech Pipeline</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .emotion-card {
+            transition: all 0.3s ease;
+        }
+
+        .emotion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .recording-pulse::before {
+            content: '';
+            position: absolute;
+            border: 3px solid #ef4444;
+            border-radius: 50%;
+            animation: pulse-ring 1.5s infinite;
+            width: 100%;
+            height: 100%;
+        }
+
+        .transcript-item {
+            animation: slideIn 0.4s ease;
+        }
+    </style>
+</head>
+
+<body class="gradient-bg min-h-screen">
+
+    <!-- Header -->
+    <header class="glass shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-gradient-to-br from-purple-600 to-blue-500 rounded-xl flex items-center justify-center">
+                    <span class="text-white text-xl">🎤</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">Emotion Speech Analytics</h1>
+                    <p id="connectionStatus" class="text-sm text-gray-500">Connecting...</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <div class="text-sm text-gray-500">Session Duration</div>
+                    <div id="sessionDuration" class="text-lg font-bold text-purple-600">00:00</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+
+        <!-- Control Panel -->
+        <div class="glass rounded-2xl p-6 shadow-xl mb-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-6">
+                    <div class="relative">
+                        <button id="startBtn"
+                            class="bg-blue-500 hover:bg-blue-600 text-white rounded-full p-6 shadow-xl transition transform hover:scale-105">
+                            <svg id="micIcon" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div>
+                        <p id="statusText" class="text-lg font-semibold text-gray-700">Click to Start Recording</p>
+                        <p id="subStatus" class="text-sm text-gray-500">Real-time emotion detection enabled</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="text-center px-4">
+                        <div id="totalWords" class="text-2xl font-bold text-blue-600">0</div>
+                        <div class="text-xs text-gray-500">Words</div>
+                    </div>
+                    <div class="text-center px-4 border-l">
+                        <div id="avgLatency" class="text-2xl font-bold text-green-600">0.0s</div>
+                        <div class="text-xs text-gray-500">Avg Latency</div>
+                    </div>
+                    <div class="text-center px-4 border-l">
+                        <div id="chunksProcessed" class="text-2xl font-bold text-purple-600">0</div>
+                        <div class="text-xs text-gray-500">Chunks</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Left Column - Transcription Feed -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Live Transcription -->
+                <div class="glass rounded-2xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                            <span class="text-2xl">📝</span> Live Transcriptions
+                        </h2>
+                        <span id="transcriptCount"
+                            class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">0
+                            entries</span>
+                    </div>
+                    <div id="transcriptionFeed" class="space-y-4 max-h-[400px] overflow-y-auto">
+                        <p class="text-gray-400 text-center py-8">Speak to see your transcriptions...</p>
+                    </div>
+                </div>
+
+                <!-- Emotion Timeline Chart -->
+                <div class="glass rounded-2xl p-6 shadow-xl">
+                    <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2 mb-4">
+                        <span class="text-2xl">📈</span> Emotion Timeline
+                    </h2>
+                    <canvas id="emotionTimeline" height="150"></canvas>
+                </div>
+            </div>
+
+            <!-- Right Column - Analytics -->
+            <div class="space-y-6">
+
+                <!-- Current Emotion -->
+                <div class="glass rounded-2xl p-6 shadow-xl emotion-card">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase mb-4">Current Emotion</h3>
+                    <div class="text-center">
+                        <div id="currentEmoji" class="text-6xl mb-2">😐</div>
+                        <div id="currentEmotion" class="text-2xl font-bold text-gray-800 capitalize">Neutral</div>
+                        <div class="mt-2 flex justify-center gap-4 text-sm">
+                            <span>Intensity: <strong id="currentIntensity">0%</strong></span>
+                            <span>Confidence: <strong id="currentConfidence">0%</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emotion Distribution Pie Chart -->
+                <div class="glass rounded-2xl p-6 shadow-xl emotion-card">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase mb-4">Emotion Distribution</h3>
+                    <canvas id="emotionPie" height="200"></canvas>
+                </div>
+
+                <!-- All Emotions Grid -->
+                <div class="glass rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase mb-4">All Emotions Detected</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-yellow-50 rounded-lg p-3 text-center border border-yellow-200">
+                            <div class="text-2xl">😊</div>
+                            <div class="text-xs text-gray-600">Joy</div>
+                            <div id="count-joy" class="text-lg font-bold text-yellow-600">0</div>
+                        </div>
+                        <div class="bg-blue-50 rounded-lg p-3 text-center border border-blue-200">
+                            <div class="text-2xl">😢</div>
+                            <div class="text-xs text-gray-600">Sadness</div>
+                            <div id="count-sadness" class="text-lg font-bold text-blue-600">0</div>
+                        </div>
+                        <div class="bg-red-50 rounded-lg p-3 text-center border border-red-200">
+                            <div class="text-2xl">😠</div>
+                            <div class="text-xs text-gray-600">Anger</div>
+                            <div id="count-anger" class="text-lg font-bold text-red-600">0</div>
+                        </div>
+                        <div class="bg-purple-50 rounded-lg p-3 text-center border border-purple-200">
+                            <div class="text-2xl">😨</div>
+                            <div class="text-xs text-gray-600">Fear</div>
+                            <div id="count-fear" class="text-lg font-bold text-purple-600">0</div>
+                        </div>
+                        <div class="bg-pink-50 rounded-lg p-3 text-center border border-pink-200">
+                            <div class="text-2xl">❤️</div>
+                            <div class="text-xs text-gray-600">Love</div>
+                            <div id="count-love" class="text-lg font-bold text-pink-600">0</div>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-3 text-center border border-green-200">
+                            <div class="text-2xl">😲</div>
+                            <div class="text-xs text-gray-600">Surprise</div>
+                            <div id="count-surprise" class="text-lg font-bold text-green-600">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Speaking Analytics -->
+                <div class="glass rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase mb-4">Speaking Analytics</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Speaking Rate</span>
+                                <span id="speakingRate">0 WPM</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div id="speakingRateBar" class="h-full bg-blue-500 rounded-full transition-all"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Avg Confidence</span>
+                                <span id="avgConfidence">0%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div id="avgConfidenceBar" class="h-full bg-green-500 rounded-full transition-all"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t">
+                            <div class="text-center">
+                                <div id="totalPauses" class="text-xl font-bold text-orange-600">0</div>
+                                <div class="text-xs text-gray-500">Pauses</div>
+                            </div>
+                            <div class="text-center">
+                                <div id="dominantEmotion" class="text-xl font-bold text-purple-600">-</div>
+                                <div class="text-xs text-gray-500">Dominant</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Socket connection
+        const socket = io();
+
+        // State
+        let isRunning = false;
+        let sessionStartTime = null;
+        let sessionTimer = null;
+        let totalWords = 0;
+        let totalPauses = 0;
+        let allConfidences = [];
+        let allSpeakingRates = [];
+        let transcriptCount = 0;
+
+        // Emotion tracking
+        const emotionCounts = { joy: 0, sadness: 0, anger: 0, fear: 0, love: 0, surprise: 0 };
+        const emotionColors = {
+            joy: '#EAB308', sadness: '#3B82F6', anger: '#EF4444',
+            fear: '#8B5CF6', love: '#EC4899', surprise: '#10B981', neutral: '#6B7280'
+        };
+        const emotionEmojis = {
+            joy: '😊', sadness: '😢', anger: '😠',
+            fear: '😨', love: '❤️', surprise: '😲', neutral: '😐'
+        };
+
+        // Timeline data
+        const timelineLabels = [];
+        const timelineData = [];
+        const timelineColors = [];
+
+        // Initialize Charts
+        let emotionTimelineChart, emotionPieChart;
+
+        function initCharts() {
+            // Timeline chart
+            const timelineCtx = document.getElementById('emotionTimeline').getContext('2d');
+            emotionTimelineChart = new Chart(timelineCtx, {
+                type: 'bar',
+                data: {
+                    labels: timelineLabels,
+                    datasets: [{
+                        label: 'Emotion Intensity',
+                        data: timelineData,
+                        backgroundColor: timelineColors,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Intensity %' } },
+                        x: { title: { display: true, text: 'Chunks' } }
+                    }
+                }
+            });
+
+            // Pie chart
+            const pieCtx = document.getElementById('emotionPie').getContext('2d');
+            emotionPieChart = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Joy', 'Sadness', 'Anger', 'Fear', 'Love', 'Surprise'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0, 0],
+                        backgroundColor: ['#EAB308', '#3B82F6', '#EF4444', '#8B5CF6', '#EC4899', '#10B981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, padding: 8, font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // Update session timer
+        function updateSessionTimer() {
+            if (!sessionStartTime) return;
+            const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+            const mins = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const secs = (elapsed % 60).toString().padStart(2, '0');
+            document.getElementById('sessionDuration').textContent = `${mins}:${secs}`;
+        }
+
+        // Calculate dominant emotion
+        function getDominantEmotion() {
+            let max = 0, dominant = '-';
+            for (const [emotion, count] of Object.entries(emotionCounts)) {
+                if (count > max) { max = count; dominant = emotion; }
+            }
+            return max > 0 ? dominant : '-';
+        }
+
+        // Update all analytics
+        function updateAnalytics(data) {
+            // Count words
+            const words = data.text.split(/\s+/).filter(w => w.length > 0).length;
+            totalWords += words;
+            document.getElementById('totalWords').textContent = totalWords;
+
+            // Track pauses
+            totalPauses += data.style.num_pauses || 0;
+            document.getElementById('totalPauses').textContent = totalPauses;
+
+            // Track confidence
+            allConfidences.push(data.emotion.confidence * 100);
+            const avgConf = allConfidences.reduce((a, b) => a + b, 0) / allConfidences.length;
+            document.getElementById('avgConfidence').textContent = `${avgConf.toFixed(0)}%`;
+            document.getElementById('avgConfidenceBar').style.width = `${avgConf}%`;
+
+            // Track speaking rate
+            if (data.style.speaking_rate > 0) {
+                allSpeakingRates.push(data.style.speaking_rate);
+                const avgRate = allSpeakingRates.reduce((a, b) => a + b, 0) / allSpeakingRates.length;
+                document.getElementById('speakingRate').textContent = `${avgRate.toFixed(0)} WPM`;
+                document.getElementById('speakingRateBar').style.width = `${Math.min(avgRate / 2, 100)}%`;
+            }
+
+            // Update emotion counts
+            const emotion = data.emotion.label;
+            if (emotionCounts.hasOwnProperty(emotion)) {
+                emotionCounts[emotion]++;
+                document.getElementById(`count-${emotion}`).textContent = emotionCounts[emotion];
+            }
+
+            // Update dominant emotion
+            document.getElementById('dominantEmotion').textContent = getDominantEmotion();
+
+            // Update pie chart
+            emotionPieChart.data.datasets[0].data = Object.values(emotionCounts);
+            emotionPieChart.update();
+
+            // Update timeline chart
+            timelineLabels.push(`#${data.chunk_id}`);
+            timelineData.push(data.emotion.intensity * 100);
+            timelineColors.push(emotionColors[emotion] || emotionColors.neutral);
+            emotionTimelineChart.update();
+
+            // Update current emotion display
+            document.getElementById('currentEmoji').textContent = emotionEmojis[emotion] || '😐';
+            document.getElementById('currentEmotion').textContent = emotion;
+            document.getElementById('currentIntensity').textContent = `${(data.emotion.intensity * 100).toFixed(0)}%`;
+            document.getElementById('currentConfidence').textContent = `${(data.emotion.confidence * 100).toFixed(0)}%`;
+
+            // Avg latency
+            document.getElementById('avgLatency').textContent = `${data.latency.toFixed(2)}s`;
+
+            // Chunks processed
+            document.getElementById('chunksProcessed').textContent = data.chunk_id;
+        }
+
+        // Add transcription item
+        function addTranscript(data) {
+            const feed = document.getElementById('transcriptionFeed');
+
+            // Remove placeholder
+            if (feed.querySelector('.text-gray-400')) feed.innerHTML = '';
+
+            transcriptCount++;
+            document.getElementById('transcriptCount').textContent = `${transcriptCount} entries`;
+
+            const item = document.createElement('div');
+            item.className = 'transcript-item bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 border border-blue-100';
+
+            const emoji = emotionEmojis[data.emotion.label] || '😐';
+            const color = emotionColors[data.emotion.label] || emotionColors.neutral;
+
+            item.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="text-3xl">${emoji}</div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="bg-gray-800 text-white px-2 py-0.5 rounded text-xs">#${data.chunk_id}</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full" style="background: ${color}20; color: ${color}; font-weight: 600;">
+                                ${data.emotion.label} • ${(data.emotion.intensity * 100).toFixed(0)}%
+                            </span>
+                            <span class="text-xs text-gray-500">🌍 ${data.language.toUpperCase()}</span>
+                        </div>
+                        <p class="text-gray-800 font-medium text-lg">${data.text}</p>
+                        <div class="flex gap-3 mt-2 text-xs text-gray-500">
+                            <span>⚡ ${data.latency.toFixed(2)}s</span>
+                            <span>💬 ${data.style.speaking_rate.toFixed(0)} WPM</span>
+                            <span>🎯 ${(data.emotion.confidence * 100).toFixed(0)}% conf</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            feed.insertBefore(item, feed.firstChild);
+            while (feed.children.length > 15) feed.removeChild(feed.lastChild);
+        }
+
+        // Socket Events
+        socket.on('connect', () => {
+            console.log('✅ Connected');
+            document.getElementById('connectionStatus').textContent = '✓ Connected';
+            document.getElementById('connectionStatus').className = 'text-sm text-green-600';
+        });
+
+        socket.on('pipeline_started', (data) => {
+            console.log('🎤 Started');
+            isRunning = true;
+            sessionStartTime = Date.now();
+            sessionTimer = setInterval(updateSessionTimer, 1000);
+
+            // Reset all stats
+            totalWords = 0; totalPauses = 0; allConfidences = []; allSpeakingRates = []; transcriptCount = 0;
+            Object.keys(emotionCounts).forEach(k => emotionCounts[k] = 0);
+            timelineLabels.length = 0; timelineData.length = 0; timelineColors.length = 0;
+
+            document.getElementById('statusText').textContent = '🎤 Recording...';
+            document.getElementById('subStatus').textContent = 'Speak clearly into your microphone';
+            document.getElementById('startBtn').className = 'relative bg-red-500 hover:bg-red-600 text-white rounded-full p-6 shadow-xl transition recording-pulse';
+            document.getElementById('transcriptionFeed').innerHTML = '<p class="text-blue-600 text-center py-8 font-bold animate-pulse">🎤 Listening...</p>';
+        });
+
+        socket.on('pipeline_stopped', (data) => {
+            console.log('⏹️ Stopped');
+            isRunning = false;
+            clearInterval(sessionTimer);
+            document.getElementById('statusText').textContent = 'Click to Start Recording';
+            document.getElementById('subStatus').textContent = 'Real-time emotion detection enabled';
+            document.getElementById('startBtn').className = 'bg-blue-500 hover:bg-blue-600 text-white rounded-full p-6 shadow-xl transition transform hover:scale-105';
+        });
+
+        socket.on('transcription_result', (data) => {
+            console.log('📝 Transcript:', data.text);
+            addTranscript(data);
+            updateAnalytics(data);
+        });
+
+        socket.on('session_stats', (stats) => {
+            // Additional stats updates if needed
+        });
+
+        socket.on('error', (data) => {
+            console.error('❌ Error:', data.message);
+            document.getElementById('subStatus').textContent = '⚠️ ' + data.message;
+        });
+
+        // Button click
+        document.getElementById('startBtn').addEventListener('click', () => {
+            if (isRunning) {
+                socket.emit('stop_pipeline');
+            } else {
+                socket.emit('start_pipeline', {});
+            }
+        });
+
+        // Initialize
+        initCharts();
+        console.log('✅ App initialized');
+    </script>
+</body>
+
+</html>

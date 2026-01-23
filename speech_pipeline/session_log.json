@@ -1,0 +1,93 @@
+[
+  {
+    "timestamp": "2026-01-23T03:42:28.420117",
+    "type": "session_start",
+    "data": {
+      "timestamp": "2026-01-23T03:42:28.417873",
+      "version": "1.0"
+    }
+  },
+  {
+    "timestamp": "2026-01-23T03:42:46.660723",
+    "type": "transcription",
+    "data": {
+      "text": "Hello Jack.",
+      "language": "en",
+      "latency": 14.278013467788696,
+      "confidence": 0.6013053059577942
+    }
+  },
+  {
+    "timestamp": "2026-01-23T03:42:47.512570",
+    "type": "language_detected",
+    "data": {
+      "text": "Hello Jack.",
+      "language": "en",
+      "is_code_mixed": false,
+      "confidence": 0.9999949331474913
+    }
+  },
+  {
+    "timestamp": "2026-01-23T03:42:57.862970",
+    "type": "transcription",
+    "data": {
+      "text": "Thank you.",
+      "language": "en",
+      "latency": 10.34852933883667,
+      "confidence": 0.3960331082344055
+    }
+  },
+  {
+    "timestamp": "2026-01-23T03:42:57.882236",
+    "type": "language_detected",
+    "data": {
+      "text": "Thank you.",
+      "language": "en",
+      "is_code_mixed": false,
+      "confidence": 0.7142840374555636
+    }
+  },
+  {
+    "timestamp": "2026-01-23T03:42:57.885148",
+    "type": "silent_chunk",
+    "data": {
+      "chunk_number": 3
+    }
+  },
+  {
+    "timestamp": "2026-01-23T03:43:07.180212",
+    "type": "transcription",
+    "data": {
+      "text": "How can I?",
+      "language": "en",
+      "latency": 7.400640487670898,
+      "confidence": 0.5889201462268829
+    }
+  },
+  {
+    "timestamp": "2026-01-23T03:43:07.185394",
+    "type": "language_detected",
+    "data": {
+      "text": "How can I?",
+      "language": "en",
+      "is_code_mixed": false,
+      "confidence": 0.9999961094839755
+    }
+  },
+  {
+    "timestamp": "2026-01-23T03:43:11.465316",
+    "type": "interrupted",
+    "data": {
+      "chunks_processed": 5,
+      "duration_seconds": 42.91508173942566
+    }
+  },
+  {
+    "timestamp": "2026-01-23T03:43:11.645486",
+    "type": "session_end",
+    "data": {
+      "duration_seconds": 43.227585,
+      "total_events": 9
+    }
+  }
+]

@@ -1,0 +1,118 @@
+[
+  {
+    "timestamp": "2026-01-23T06:41:01.124659",
+    "type": "session_start",
+    "data": {
+      "timestamp": "2026-01-23T06:41:01.124645",
+      "version": "1.0"
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:41:08.221961",
+    "type": "transcription",
+    "data": {
+      "text": "Hello, what is your name?",
+      "language": "en",
+      "latency": 3.5787930488586426,
+      "confidence": 0.7337035238742828
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:41:12.726039",
+    "type": "transcription",
+    "data": {
+      "text": "Can I talk to you?",
+      "language": "en",
+      "latency": 2.1891417503356934,
+      "confidence": 0.7497470080852509
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:41:18.211885",
+    "type": "transcription",
+    "data": {
+      "text": "Hello.",
+      "language": "en",
+      "latency": 1.66965651512146,
+      "confidence": 0.7003985047340393
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:41:21.593559",
+    "type": "transcription",
+    "data": {
+      "text": "Can I speak?",
+      "language": "en",
+      "latency": 2.045234203338623,
+      "confidence": 0.7660256326198578
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:41:27.227857",
+    "type": "transcription",
+    "data": {
+      "text": "Can I speak and write?",
+      "language": "en",
+      "latency": 1.7182867527008057,
+      "confidence": 0.5068883001804352
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:41:47.751244",
+    "type": "transcription",
+    "data": {
+      "text": "\u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a\u0930 \u092a...",
+      "language": "hi",
+      "latency": 13.215392351150513,
+      "confidence": 0.556806817650795
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:41:50.686182",
+    "type": "transcription",
+    "data": {
+      "text": "Hello, hello, hello. Shut up.",
+      "language": "en",
+      "latency": 2.8981242179870605,
+      "confidence": 0.7086779475212097
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:41:57.107741",
+    "type": "transcription",
+    "data": {
+      "text": "So.",
+      "language": "en",
+      "latency": 2.299694538116455,
+      "confidence": 0.4745906591415405
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:41:59.364784",
+    "type": "transcription",
+    "data": {
+      "text": "Chris",
+      "language": "en",
+      "latency": 2.225527763366699,
+      "confidence": 0.7767971158027649
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:42:01.719874",
+    "type": "transcription",
+    "data": {
+      "text": "Never gone.",
+      "language": "en",
+      "latency": 2.3215649127960205,
+      "confidence": 0.5212834775447845
+    }
+  },
+  {
+    "timestamp": "2026-01-23T06:42:01.917664",
+    "type": "session_end",
+    "data": {
+      "duration_seconds": 60.793005,
+      "total_events": 11
+    }
+  }
+]

@@ -1,0 +1,17 @@
+# Core dependencies
+numpy>=1.24.0
+sounddevice>=0.4.6
+openai-whisper>=20231117
+torch>=2.0.0
+transformers>=4.30.0
+sentencepiece>=0.1.99
+langdetect>=1.0.9
+sacremoses>=0.0.53
+
+# Optional but recommended
+scipy>=1.10.0
+numba>=0.57.0
+
+# For better performance (optional)
+# If you have NVIDIA GPU, install:
+# torch with CUDA support from https://pytorch.org/

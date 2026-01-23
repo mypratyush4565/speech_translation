@@ -1,0 +1,28 @@
+# Unified Emotion-Aware Speech Pipeline Requirements
+# Combined dependencies from emotion_detection and speech_pipeline
+
+# Core ML/AI
+torch>=2.0.0
+transformers>=4.30.0
+datasets>=2.0.0
+
+# Audio Processing
+sounddevice>=0.4.6
+openai-whisper>=20231117
+scipy>=1.10.0
+numba>=0.57.0
+
+# NLP & Translation
+sentencepiece>=0.1.99
+langdetect>=1.0.9
+sacremoses>=0.0.53
+
+# Training (if needed)
+scikit-learn>=1.3.0
+tqdm>=4.65.0
+
+# Utilities
+numpy>=1.24.0
+
+# Optional GPU acceleration
+# For NVIDIA GPU support, install PyTorch with CUDA from: https://pytorch.org/

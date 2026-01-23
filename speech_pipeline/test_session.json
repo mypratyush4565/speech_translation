@@ -1,0 +1,60 @@
+[
+  {
+    "timestamp": "2026-01-22T19:34:03.744270",
+    "type": "session_start",
+    "data": {
+      "timestamp": "2026-01-22T19:34:03.744270",
+      "version": "1.0"
+    }
+  },
+  {
+    "timestamp": "2026-01-22T19:34:03.745676",
+    "type": "transcription",
+    "data": {
+      "text": "Hello, how are you?",
+      "language": "en",
+      "latency": 2.5,
+      "confidence": 0.95
+    }
+  },
+  {
+    "timestamp": "2026-01-22T19:34:03.745676",
+    "type": "language_detected",
+    "data": {
+      "text": "Hello, how are you?",
+      "language": "en",
+      "is_code_mixed": false,
+      "confidence": 0.95
+    }
+  },
+  {
+    "timestamp": "2026-01-22T19:34:03.745676",
+    "type": "translation",
+    "data": {
+      "source_text": "\u0928\u092e\u0938\u094d\u0924\u0947",
+      "target_text": "Hello",
+      "source_language": "hi",
+      "target_language": "en",
+      "latency": 1.2
+    }
+  },
+  {
+    "timestamp": "2026-01-22T19:34:03.745676",
+    "type": "error",
+    "data": {
+      "error_type": "test_error",
+      "error_message": "This is a test error",
+      "details": {
+        "test": true
+      }
+    }
+  },
+  {
+    "timestamp": "2026-01-22T19:34:03.745676",
+    "type": "session_end",
+    "data": {
+      "duration_seconds": 0.001406,
+      "total_events": 5
+    }
+  }
+]
