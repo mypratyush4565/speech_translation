@@ -7,7 +7,7 @@
 ## 3. Emotion Preservation: Before vs After Comparison
 ![Before vs After](EmotionPreservationBeforevsAfterComparison.png)
 
-## 4. Emotion Recognition & Response Visualization
+## 4. Entity Relationship
 ![Emotion Recognition](ER.png)
 
 
